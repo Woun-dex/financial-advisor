@@ -17,6 +17,17 @@ class Settings(BaseSettings):
     # Redis
     redis_url: str = "redis://localhost:6379/0"
 
+    # MinIO / S3 Storage
+    minio_endpoint: str = "localhost:9000"
+    minio_access_key: str = "minioadmin"
+    minio_secret_key: str = "minioadmin"
+    minio_bucket: str = "financial-advisor"
+    minio_secure: bool = False
+
+    # File Upload
+    max_upload_size_mb: int = 100
+    allowed_extensions: list = ["csv", "xlsx", "xls"]
+
     # Security
     secret_key: str = "your-secret-key-change-in-production"
     algorithm: str = "HS256"

@@ -4,10 +4,11 @@ from sqlalchemy import pool
 from alembic import context
 from config import get_settings
 from database import Base
+import models.dataset  # noqa: F401
+import models.report  # noqa: F401
 
 config = context.config
 fileConfig(config.config_file_name)
-logger = context.get_context().config.get_section(config.config_ini_section)
 
 target_metadata = Base.metadata
 settings = get_settings()

@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "gross_revenue": "7700.00",
+    "total_discounts": "1005.00",
+    "net_revenue": "6695.00",
+    "units_sold": "56",
+    "cogs": "4380.00",
+    "gross_profit": "2315.00",
+    "gross_margin_pct": "34.5780",
+    "variable_costs": "306.00",
+    "contribution_margin": "2009.00",
+    "contribution_margin_pct": "30.0075",
+    "discount_rate_pct": "13.0519"
+  },
+  "months": {
+    "2025-01": {"net_revenue": "1900.00", "gross_profit": "800.00", "net_revenue_growth_pct": null},
+    "2025-02": {"net_revenue": "2200.00", "gross_profit": "800.00", "net_revenue_growth_pct": "15.7895"},
+    "2025-03": {"net_revenue": "1095.00", "gross_profit": "215.00", "net_revenue_growth_pct": "-50.2273"},
+    "2025-04": {"net_revenue": "1500.00", "gross_profit": "500.00", "net_revenue_growth_pct": "36.9863"}
+  },
+  "quarters": {
+    "2025-Q1": {"net_revenue": "5195.00", "gross_profit": "1815.00", "net_revenue_growth_pct": null},
+    "2025-Q2": {"net_revenue": "1500.00", "gross_profit": "500.00", "net_revenue_growth_pct": "-71.1261"}
+  },
+  "products_ranked": [
+    {"product": "Widget", "net_revenue": "3520.00", "gross_profit": "1240.00", "gross_margin_pct": "35.2273", "contribution_margin": "1064.00", "revenue_share_pct": "52.5765"},
+    {"product": "Gadget", "net_revenue": "2800.00", "gross_profit": "1100.00", "gross_margin_pct": "39.2857", "contribution_margin": "970.00", "revenue_share_pct": "41.8223"},
+    {"product": "Service", "net_revenue": "375.00", "gross_profit": "-25.00", "gross_margin_pct": "-6.6667", "contribution_margin": "-25.00", "revenue_share_pct": "5.6012"}
+  ],
+  "discount_impact": {
+    "total_discounts": "1005.00",
+    "discounted_line_share_pct": "71.4286",
+    "pre_discount_gross_margin_pct": "43.1169",
+    "post_discount_gross_margin_pct": "34.5780",
+    "discount_margin_erosion_points": "8.5388"
+  },
+  "discounted_margin_pct": "32.3890",
+  "full_price_margin_pct": "42.8571",
+  "bands": {
+    "none": [2, "1400.00", "0.00"],
+    "0-10%": [3, "3420.00", "380.00"],
+    "10-20%": [0, null, null],
+    "over 20%": [2, "1875.00", "625.00"]
+  }
+}

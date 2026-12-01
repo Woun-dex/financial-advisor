@@ -18,6 +18,11 @@ export default function Layout({ children }: LayoutProps) {
                 Dashboard
               </a>
             </li>
+            <li>
+              <a href="/ingestion" className="hover:text-primary-500 transition">
+                Data Ingestion
+              </a>
+            </li>
           </ul>
         </nav>
       </aside>

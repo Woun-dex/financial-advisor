@@ -4,6 +4,8 @@ import logging
 
 from config import get_settings
 from logging_config import setup_logging
+from api.datasets import router as datasets_router
+from api.analytics import router as analytics_router
 
 settings = get_settings()
 logger = setup_logging()
@@ -21,6 +23,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(datasets_router)
+app.include_router(analytics_router)
 
 
 @app.on_event("startup")
