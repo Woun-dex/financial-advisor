@@ -17,6 +17,7 @@ from schemas.dataset import (
     DatasetDetailResponse,
     FileUploadResponse,
     DataQualityIssue,
+    DatasetType,
 )
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ async def startup():
 async def upload_file_endpoint(
     file: UploadFile = File(...),
     organization_id: str = "default",
+    dataset_type: DatasetType = DatasetType.SALES,
     db: Session = Depends(get_db),
 ):
     """Upload a CSV or XLSX file for analysis."""
@@ -59,6 +61,7 @@ async def upload_file_endpoint(
         # Create dataset record
         dataset = Dataset(
             organization_id=organization_id,
+            dataset_type=dataset_type.value,
             file_name=file.filename,
             file_size=len(file_content),
             file_sha256=sha256(file_content).hexdigest(),

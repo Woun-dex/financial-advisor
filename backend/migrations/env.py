@@ -6,12 +6,17 @@ from config import get_settings
 from database import Base
 import models.dataset  # noqa: F401
 import models.report  # noqa: F401
+import models.advisory  # noqa: F401
 
 config = context.config
 fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
 settings = get_settings()
+
+
+def include_name(name, type_, parent_names) -> bool:
+    return not (type_ == "table" and name.startswith("checkpoint"))
 
 
 def run_migrations_offline() -> None:
@@ -41,6 +46,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
+            include_name=include_name,
         )
 
         with context.begin_transaction():

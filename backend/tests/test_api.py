@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 
 import api.analytics
 import api.datasets
+import api.intelligence
 import storage
 from database import Base, get_db
 from main import app
@@ -38,6 +39,7 @@ def env(monkeypatch):
     monkeypatch.setattr(api.datasets, "upload_file", upload)
     monkeypatch.setattr(storage, "delete_file", files.pop)
     monkeypatch.setattr(api.analytics, "download_file", lambda key: BytesIO(files[key]))
+    monkeypatch.setattr(api.intelligence, "download_file", lambda key: BytesIO(files[key]))
     app.dependency_overrides[get_db] = override
     yield TestClient(app), session, files
     app.dependency_overrides.clear()
@@ -84,3 +86,74 @@ def test_errors(env, golden_bytes):
 
     files[next(iter(files))] = b"revenue\n1\n"
     assert client.post(url, json={"currency": "USD"}).status_code == 409
+
+
+def test_intelligence_endpoints(env):
+    from tests.test_intelligence import elastic_sales
+
+    client, _, _ = env
+
+    def upload(name, content, kind):
+        response = client.post("/api/v1/datasets/upload", params={"dataset_type": kind},
+                               files={"file": (name, content, "text/csv")})
+        assert response.status_code == 200, response.text
+        return max(d["id"] for d in client.get("/api/v1/datasets/").json())
+
+    sales = upload("sales.csv", elastic_sales(), "sales")
+    customers = upload("customers.csv", "customer,segment\nC1,SMB\n", "customers")
+    base = {"sales_dataset_id": sales, "sales": {"currency": "USD"}}
+    url = "/api/v1/intelligence"
+
+    for path, extra in (
+        ("/pricing", {}),
+        ("/pricing/simulate", {"product": "A", "price_change_pct": 5}),
+        ("/pricing/optimize", {"product": "A"}),
+        ("/revenue", {"customers": {"dataset_id": customers}}),
+    ):
+        first = client.post(url + path, json={**base, **extra})
+        assert first.status_code == 200, first.text
+        assert client.post(url + path, json={**base, **extra}).json() == first.json()
+
+    wrong = client.post(url + "/pricing", json={**base, "costs": {"dataset_id": customers}})
+    assert wrong.status_code == 422
+    unknown = client.post(url + "/pricing/optimize", json={**base, "product": "Z"})
+    assert unknown.status_code == 422
+    other = client.post(url + "/pricing", params={"organization_id": "x"}, json=base)
+    assert other.status_code == 404
+
+
+def test_advisor_endpoints(env, tmp_path):
+    from advisor.llm import AgentRefusal
+    from api import advisor
+    from tests.test_advisor import FakeLLM
+    from tests.test_intelligence import elastic_sales
+
+    client, session, _ = env
+    llm = FakeLLM(fail={"critic": [AgentRefusal("no")]})
+    app.dependency_overrides[advisor.get_llm] = lambda: llm
+    app.dependency_overrides[advisor.get_session_factory] = lambda: session
+    app.dependency_overrides[advisor.get_checkpoint_url] = lambda: f"sqlite:///{tmp_path}/cp.db"
+
+    dataset_id = upload_golden(client, elastic_sales().encode())
+    base = "/api/v1/advisor/runs"
+    body = {"sales_dataset_id": dataset_id, "sales": {"currency": "USD"}}
+    run_id = client.post(base, json=body).json()["run_id"]
+    url = f"{base}/{run_id}"
+
+    assert client.get(url).json()["status"] == "failed"
+    assert client.get(url, params={"organization_id": "x"}).status_code == 404
+    assert client.post(f"{url}/retry").status_code == 202
+    state = client.get(url).json()
+    assert state["status"] == "awaiting_approval", state
+    assert llm.calls.count("strategist") == 1
+    assert client.get(url, params={"format": "markdown"}).status_code == 409
+
+    assert client.post(f"{url}/approvals", json={"approver": "Sam", "decisions": []}).status_code == 422
+    decision = {"approver": "Sam", "decisions": [{"recommendation_id": "R0-1", "approved": True}]}
+    assert client.post(f"{url}/approvals", json=decision).status_code == 202
+    state = client.get(url).json()
+    assert state["status"] == "completed", state
+    assert state["approvals"]["approver"] == "Sam"
+    assert state["report"]["recommendations"][0]["approval_status"] == "approved"
+    assert client.post(f"{url}/approvals", json=decision).status_code == 409
+    assert "advisory report" in client.get(url, params={"format": "markdown"}).text

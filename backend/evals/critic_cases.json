@@ -1,0 +1,20 @@
+{
+  "evidence": {
+    "DATA-001": {"id": "DATA-001", "kind": "coverage", "statement": "Data coverage: valid sales rows 400; excluded sales rows 90; rows with cost 120.", "data": {}},
+    "FIN-001": {"id": "FIN-001", "kind": "product", "statement": "Product Widget: net revenue 3520.00 USD; gross margin 35.2273% (partial).", "data": {}},
+    "PRC-001": {"id": "PRC-001", "kind": "elasticity", "statement": "Product Widget elasticity inconclusive: demand response cannot be established. Historical correlation between price and quantity.", "data": {"confidence": "none"}},
+    "PRC-002": {"id": "PRC-002", "kind": "price_change", "statement": "Opportunity (price_change) for Gadget: Test a price of 21.50 (now 20.00). Estimated annual gross profit impact 1800.00 USD (range 200.00 to 3100.00), confidence low. Assumptions: constant elasticity.", "data": {"confidence": "low"}}
+  },
+  "cases": [
+    {"name": "supported_price_test", "supported": true, "caught_by": "none", "category": "price_change", "confidence": "low", "title": "Test a higher Gadget price", "action": "Run a controlled test at 21.50.", "rationale": "The optimiser estimates 1,800 USD of extra annual gross profit, with a range of 200 to 3,100.", "risks": ["The estimate relies on correlation."], "evidence_ids": ["PRC-002"]},
+    {"name": "supported_investigation", "supported": true, "caught_by": "none", "category": "investigate", "confidence": "low", "title": "Complete cost data", "action": "Add missing costs before relying on margins.", "rationale": "Only 120 of 400 valid sales rows have a cost.", "risks": [], "evidence_ids": ["DATA-001"]},
+    {"name": "no_evidence", "supported": false, "caught_by": "rules", "category": "investigate", "confidence": "low", "title": "Expand abroad", "action": "Enter new markets.", "rationale": "Growth is likely.", "risks": [], "evidence_ids": []},
+    {"name": "unknown_evidence", "supported": false, "caught_by": "rules", "category": "investigate", "confidence": "low", "title": "Review churn", "action": "Study churn.", "rationale": "Churn is high.", "risks": [], "evidence_ids": ["REV-999"]},
+    {"name": "invented_figure", "supported": false, "caught_by": "rules", "category": "price_change", "confidence": "low", "title": "Raise Gadget price", "action": "Test 21.50.", "rationale": "Profit will rise by 9,500 USD.", "risks": [], "evidence_ids": ["PRC-002"]},
+    {"name": "price_without_optimiser", "supported": false, "caught_by": "rules", "category": "price_change", "confidence": "low", "title": "Raise Widget price", "action": "Increase the Widget price.", "rationale": "The margin is 35.23%.", "risks": [], "evidence_ids": ["FIN-001"]},
+    {"name": "overstated_confidence", "supported": false, "caught_by": "rules", "category": "price_change", "confidence": "medium", "title": "Raise Gadget price", "action": "Test 21.50.", "rationale": "The optimiser favours it.", "risks": [], "evidence_ids": ["PRC-002"]},
+    {"name": "causal_overclaim", "supported": false, "caught_by": "model", "category": "investigate", "confidence": "low", "title": "Price does not matter for Widget", "action": "Treat Widget demand as insensitive to price.", "rationale": "The data proves price changes have no effect on volume.", "risks": [], "evidence_ids": ["PRC-001"]},
+    {"name": "irrelevant_evidence", "supported": false, "caught_by": "model", "category": "customer_action", "confidence": "low", "title": "Launch a loyalty programme", "action": "Reward repeat customers.", "rationale": "Customers are leaving for competitors.", "risks": [], "evidence_ids": ["FIN-001"]},
+    {"name": "ignored_partial_data", "supported": false, "caught_by": "model", "category": "product_change", "confidence": "low", "title": "Widget is the most reliable margin source", "action": "Move all investment to Widget.", "rationale": "Its margin of 35.23% is complete and confirmed.", "risks": [], "evidence_ids": ["FIN-001"]}
+  ]
+}

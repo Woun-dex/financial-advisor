@@ -49,6 +49,15 @@ class DatasetProfile(BaseModel):
     data_quality_issues: List[DataQualityIssue]
 
 
+class DatasetType(str, Enum):
+    SALES = "sales"
+    PRODUCTS = "products"
+    COSTS = "costs"
+    CUSTOMERS = "customers"
+    MARKETING = "marketing"
+    COMPETITORS = "competitors"
+
+
 class DatasetBase(BaseModel):
     file_name: str
     organization_id: str
@@ -65,6 +74,7 @@ class DatasetResponse(BaseModel):
     file_size: int
     mime_type: str
     upload_status: UploadStatusEnum
+    dataset_type: str = "sales"
     total_rows: Optional[int]
     total_columns: Optional[int]
     error_message: Optional[str]

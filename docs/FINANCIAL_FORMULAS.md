@@ -1,6 +1,6 @@
 # Financial formulas
 
-Calculation version: **1.0.0**. Bump `CALCULATION_VERSION` in `backend/finance/models.py` whenever a formula or data rule changes.
+Calculation version: **1.1.0**. Bump `CALCULATION_VERSION` in `backend/finance/models.py` whenever a formula or data rule changes.
 
 ## Metrics
 
@@ -42,6 +42,7 @@ Columns are auto-detected by exact name (ignoring case and punctuation), or set 
 
 | Field | Detected names |
 |---|---|
+| `customer` | customer, customerid, customername, clientid |
 | `date` | date, transactiondate, orderdate, salesdate, invoicedate, postingdate |
 | `product` | product, productname, productid, sku, item |
 | `quantity` | quantity, qty, units, unitssold |

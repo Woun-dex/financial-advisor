@@ -9,7 +9,7 @@ from typing import Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 # Bump whenever a formula or a data-cleaning rule changes.
-CALCULATION_VERSION = "1.0.0"
+CALCULATION_VERSION = "1.1.0"
 
 
 class CalculationError(ValueError):
@@ -19,6 +19,7 @@ class CalculationError(ValueError):
 class Field_(str, Enum):
     DATE = "date"
     PRODUCT = "product"
+    CUSTOMER = "customer"
     QUANTITY = "quantity"
     UNIT_PRICE = "unit_price"
     GROSS_REVENUE = "gross_revenue"
@@ -56,6 +57,7 @@ class SalesLine:
     cogs: Optional[Decimal]
     variable_cost: Optional[Decimal]
     discount_assumed: bool = False
+    customer: Optional[str] = None
 
 
 class Severity(str, Enum):

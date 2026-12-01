@@ -41,6 +41,7 @@ class Dataset(Base):
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
     file_sha256 = Column(String(64), nullable=True)
+    dataset_type = Column(String(20), nullable=False, default="sales", server_default="sales")
     extra_metadata = Column("metadata", JSON, nullable=True)
 
 

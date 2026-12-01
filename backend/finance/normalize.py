@@ -14,6 +14,7 @@ from finance.money import ZERO, minor_units, parse_decimal
 ALIASES: Dict[Field_, Tuple[str, ...]] = {
     Field_.DATE: ("date", "transactiondate", "orderdate", "salesdate", "invoicedate", "postingdate"),
     Field_.PRODUCT: ("product", "productname", "productid", "sku", "item"),
+    Field_.CUSTOMER: ("customer", "customerid", "customername", "clientid"),
     Field_.QUANTITY: ("quantity", "qty", "units", "unitssold"),
     Field_.UNIT_PRICE: ("unitprice", "listprice"),
     Field_.GROSS_REVENUE: ("grossrevenue", "grosssales"),
@@ -246,7 +247,7 @@ def normalise(frame: pd.DataFrame, mapping: Dict[Field_, str], currency: str,
                     "Blank product; row grouped as unassigned.", row, Field_.PRODUCT)
 
         lines.append(SalesLine(row, day, product, quantity, gross, discount, net,
-                               cogs, variable, assumed))
+                               cogs, variable, assumed, text(Field_.CUSTOMER) or None))
 
     duplicated = frame.duplicated()
     for row in frame.index[duplicated]:

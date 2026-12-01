@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     max_upload_size_mb: int = 100
     allowed_extensions: list = ["csv", "xlsx", "xls"]
 
+    # AI adviser; credentials come from ANTHROPIC_API_KEY or an `ant auth login` profile
+    advisor_model: str = "claude-opus-5-5"
+    advisor_effort: str = "high"
+
     # Security
     secret_key: str = "your-secret-key-change-in-production"
     algorithm: str = "HS256"
@@ -36,6 +40,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = False
+        extra = "ignore"
 
 
 @lru_cache()
